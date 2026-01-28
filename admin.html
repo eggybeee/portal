@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Portal | Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            text-align: left;
+            padding: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .admin-table th {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .status-expired {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+
+<body style="display: block;">
+    <div class="bg-blobs">
+        <div class="blob" style="top: -10%; right: -10%;"></div>
+        <div class="blob" style="bottom: -10%; left: -10%; background: #9333ea;"></div>
+    </div>
+
+    <div class="container dashboard-container" style="max-width: 1000px;">
+        <header class="nav-header">
+            <div>
+                <h1 class="title" style="text-align: left; margin: 0;">Admin Dashboard</h1>
+                <p style="color: var(--text-secondary);">Manage users and subscriptions</p>
+            </div>
+            <div>
+                <a href="dashboard.html" class="action-btn" style="padding: 10px 20px; text-decoration: none;">Back to
+                    Tools</a>
+                <button onclick="AuthService.logout()" class="login-btn"
+                    style="width: auto; padding: 10px 24px; margin: 0; background: var(--danger);">Log Out</button>
+            </div>
+        </header>
+
+        <div class="glass-container" style="max-width: 100%; margin-bottom: 40px; padding: 30px;">
+            <h2 style="margin-bottom: 20px;">Add New User</h2>
+            <form id="addUserForm"
+                style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 15px; align-items: end;">
+                <div class="form-group" style="margin: 0;">
+                    <label>Username</label>
+                    <input type="text" id="newUsername" class="input-field" placeholder="Username" required>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label>Password</label>
+                    <input type="text" id="newPassword" class="input-field" placeholder="Password" required>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label>Expiry Date</label>
+                    <input type="date" id="newExpiry" class="input-field" required>
+                </div>
+                <button type="submit" class="login-btn" style="margin: 0; padding: 12px 30px;">Add User</button>
+            </form>
+            <div id="addError" style="color: var(--danger); margin-top: 10px; font-size: 0.875rem;"></div>
+        </div>
+
+        <div class="glass-container" style="max-width: 100%; padding: 30px;">
+            <h2 style="margin-bottom: 10px;">Managed Users</h2>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Password</th>
+                        <th>Pass Expiry</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function renderUsers() {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            const now = new Date();
+
+            USERS.forEach(user => {
+                const expiry = new Date(user.expiry);
+                const isExpired = now > expiry;
+                const statusClass = isExpired ? 'status-expired' : 'status-active';
+                const statusText = isExpired ? 'Expired' : 'Active';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight: 600;">${user.username}</div>
+                        ${user.isAdmin ? '<div style="font-size: 0.7rem; color: var(--primary);">System Admin</div>' : ''}
+                    </td>
+                    <td style="font-family: monospace;">${user.password}</td>
+                    <td>${user.expiry}</td>
+                    <td><span class="status-pill ${statusClass}">${statusText}</span></td>
+                    <td>
+                        ${!user.isAdmin ? `
+                            <button onclick="extendUser('${user.username}')" class="action-btn">+30 Days</button>
+                            <button onclick="removeUser('${user.username}')" class="action-btn" style="color: var(--danger);">Delete</button>
+                        ` : '<span style="color: var(--text-secondary); font-size: 0.8rem;">Protected</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('addUserForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('newUsername').value;
+            const p = document.getElementById('newPassword').value;
+            const ex = document.getElementById('newExpiry').value;
+
+            const result = AuthService.addUser(u, p, ex);
+            if (result.success) {
+                document.getElementById('addUserForm').reset();
+                document.getElementById('addError').textContent = '';
+                renderUsers();
+            } else {
+                document.getElementById('addError').textContent = result.message;
+            }
+        });
+
+        window.extendUser = (username) => {
+            if (AuthService.extendSubscription(username, 30)) {
+                renderUsers();
+            }
+        };
+
+        window.removeUser = (username) => {
+            if (confirm(`Are you sure you want to delete ${username}?`)) {
+                AuthService.deleteUser(username);
+                renderUsers();
+            }
+        };
+
+        // Initial Render
+        renderUsers();
+
+        // Set default date to 30 days from now
+        const defaultDate = new Date();
+        defaultDate.setDate(defaultDate.getDate() + 30);
+        document.getElementById('newExpiry').value = defaultDate.toISOString().split('T')[0];
+    </script>
+</body>
+
+</html>

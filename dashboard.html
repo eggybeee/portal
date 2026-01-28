@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Portal | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body style="display: block;">
+    <div class="bg-blobs">
+        <div class="blob" style="top: -10%; right: -10%;"></div>
+        <div class="blob" style="bottom: -10%; left: -10%; background: #9333ea;"></div>
+    </div>
+
+    <div class="container dashboard-container">
+        <header class="nav-header">
+            <div>
+                <h1 class="title" style="text-align: left; margin: 0;">My Tools</h1>
+                <p id="expiryTxt" style="color: var(--text-secondary);"></p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="admin.html" id="adminLink" class="login-btn"
+                    style="width: auto; padding: 10px 24px; margin: 0; background: var(--glass-bg); text-decoration: none; display: none;">Admin
+                    Panel</a>
+                <button onclick="AuthService.logout()" class="login-btn"
+                    style="width: auto; padding: 10px 24px; margin: 0;">Log Out</button>
+            </div>
+        </header>
+
+        <div class="project-grid">
+            <!-- Carpet Cutter -->
+            <div class="project-card" onclick="window.location.href='../carpet-cutter/index.html'">
+                <div class="project-icon">✂️</div>
+                <h3>Carpet Cutter</h3>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 8px;">
+                    Advanced optimizer for floor plans and staircase carpets.
+                </p>
+            </div>
+
+            <!-- Other Projects (Placeholders for now) -->
+            <div class="project-card">
+                <div class="project-icon">⌨️</div>
+                <h3>1 Key Keyboard</h3>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 8px;">
+                    Custom keyboard management and interface tool.
+                </p>
+            </div>
+
+            <div class="project-card">
+                <div class="project-icon">🎙️</div>
+                <h3>Mic Button</h3>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 8px;">
+                    Voice-controlled transcription and control system.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        // Display user info
+        const session = JSON.parse(localStorage.getItem('portal_session'));
+        if (session) {
+            document.getElementById('expiryTxt').textContent = `Welcome, ${session.username} | Subscription ends: ${new Date(session.expiry).toLocaleDateString()}`;
+
+            // Show admin link if applicable
+            if (session.isAdmin) {
+                document.getElementById('adminLink').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+
+</html>
